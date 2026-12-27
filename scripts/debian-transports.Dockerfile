@@ -1,4 +1,4 @@
-FROM python@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS python
+FROM python@sha256:df4a11766eb1fc814c2c6ee97f40f2b1344721187b8ba625cd4339577823c1c3 AS python
 FROM rust@sha256:df62ac7989cb1de3fe91497ed50fdb5148534baafcb75bdabef0a5f7b965f7a2
 COPY --from=python /usr/local/ /usr/local/
 RUN apt-get update && apt-get install -y --no-install-recommends cargo curl git \
