@@ -1,6 +1,9 @@
+import json
 import unittest
 
-from build import build_catalog, build_page
+from jsonschema import FormatChecker, validate
+
+from build import ROOT, WEB, build_catalog, build_page
 
 
 def catalog(row):
@@ -103,6 +106,14 @@ class SiteBuildTests(unittest.TestCase):
     def test_missing_table_is_reported_instead_of_dropping_a_collection(self):
         with self.assertRaisesRegex(ValueError, "Missing project table.*Protocol integrations"):
             build_page(catalog(ROW).replace("## Protocol integrations", "## Renamed section"))
+
+    def test_catalog_snapshots_match_published_schema(self):
+        schema = json.loads((WEB / "catalog.schema.json").read_text("utf-8"))
+        readme = (ROOT / "README.md").read_text("utf-8")
+        for name, source in (("fixture", catalog(ROW)), ("README.md", readme)):
+            with self.subTest(source=name):
+                _, snapshot = build_catalog(source)
+                validate(snapshot, schema, format_checker=FormatChecker())
 
     def test_exports_the_same_release_records_as_the_page(self):
         page, snapshot = build_catalog(catalog(ROW))
